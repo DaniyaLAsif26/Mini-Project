@@ -1,0 +1,120 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<style>
+  /* Enforce dark readable text */
+  .metrics-card {
+    background-color: #ffffff !important;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    color: #212121 !important;
+  }
+
+  .metrics-card h4,
+  .metrics-card h5,
+  .metrics-card th,
+  .metrics-card td {
+    color: #212121 !important;
+  }
+
+  .metrics-card th {
+    background-color: #a5d6a7 !important;
+    font-weight: 700;
+  }
+
+  .metrics-card td {
+    font-weight: 500;
+    background-color: #ffffff !important;
+  }
+
+  .metrics-card table {
+    border-color: #c8e6c9;
+  }
+
+  .metrics-card tr:hover {
+    background-color: #f1f8e9 !important;
+  }
+</style>
+
+<div class="card p-4 metrics-card">
+  <h4 class="mb-4 text-center fw-bold" style="color:#1b5e20;">
+    📊 Model Performance Comparison
+  </h4>
+
+  {% if prediction %}
+    {% if prediction is number %}
+      <div class="mt-4 alert alert-success text-dark fs-5">
+         Predicted Battery Health: <strong>{{ "%.2f"|format(prediction) }}%</strong>
+      </div>
+    {% else %}
+      <div class="mt-4 alert alert-danger text-dark fs-5">
+        {{ prediction }}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  <table class="table table-bordered table-hover align-middle">
+    <thead class="text-center">
+      <tr>
+        <th>Model</th>
+        <th>R² Score</th>
+        <th>MAE</th>
+        <th>MSE</th>
+      </tr>
+    </thead>
+    <tbody class="text-center">
+      {% for model, metric in metrics.items() %}
+      <tr>
+        <td><strong>{{ model }}</strong></td>
+        <td>{{ "%.3f"|format(metric.get('r2', metric.get('r2_score', metric.get('R2', 0)))) }}</td>
+        <td>{{ "%.3f"|format(metric.get('mae', metric.get('MAE', 0))) }}</td>
+        <td>{{ "%.3f"|format(metric.get('mse', metric.get('MSE', 0))) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="mt-5">
+    <h5 class="text-center fw-bold mb-3" style="color:#1b5e20;">R² Score Comparison</h5>
+    <canvas id="r2Chart" height="120"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const ctx = document.getElementById('r2Chart').getContext('2d');
+  const r2Chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: {{ model_names|tojson }},
+      datasets: [{
+        label: 'R² Score',
+        data: {{ r2_scores|tojson }},
+        backgroundColor: ['#2e7d32', '#43a047', '#66bb6a', '#81c784'],
+        borderColor: '#1b5e20',
+        borderWidth: 1.2,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: { display: true, text: 'R² Score', color: '#1b5e20' },
+          ticks: { color: '#212121' },
+          grid: { color: 'rgba(0,0,0,0.1)' }
+        },
+        x: {
+          ticks: { color: '#212121' },
+          grid: { color: 'rgba(0,0,0,0.1)' }
+        }
+      },
+      plugins: {
+        legend: { labels: { color: '#1b5e20' } }
+      }
+    }
+  });
+</script>
+
+{% endblock %}

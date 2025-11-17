@@ -1,0 +1,22 @@
+{
+    "LinearRegression": {
+        "MAE": 2.9323,
+        "RMSE": 3.7,
+        "R2": 0.9502
+    },
+    "RandomForest": {
+        "MAE": 0.9887,
+        "RMSE": 1.4095,
+        "R2": 0.9928
+    },
+    "GradientBoosting": {
+        "MAE": 1.0073,
+        "RMSE": 1.3923,
+        "R2": 0.9929
+    },
+    "SVR": {
+        "MAE": 1.9571,
+        "RMSE": 2.6337,
+        "R2": 0.9748
+    }
+}
